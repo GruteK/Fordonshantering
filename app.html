@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<iframe id="ram" allow="clipboard-write; camera; geolocation" title="Fordonshantering"></iframe>
+<iframe id="ram" allow="clipboard-write; camera; geolocation; screen-wake-lock; fullscreen" allowfullscreen title="Fordonshantering"></iframe>
 <script>
   // Mobilsidan i appen. Live-adressen (samma som index.html använder).
   var EXEC = 'https://script.google.com/macros/s/AKfycbw2ZB44Lkf-EcLBybVIlF54K61-3_VakQB3HcBGa-SybSOxVv2gFLdnem4ZFbVFBCvp/exec';
@@ -27,6 +27,88 @@
   if (!q.has('sida') && !q.has('vy')) q.set('sida', 'mobil');
   document.getElementById('ram').src = EXEC + '?' + q.toString();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  // ---- App-bryggan: telefonfunktioner som bara får användas överst i fönstret ----
+  // Mobilsidan (inne i ramen) skickar { fhApp: 'fraga' | 'inst' | 'vibrera' | 'tryck' | 'ikon', ... }.
+  (function () {
+    var ua = navigator.userAgent || '';
+    var plattform = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document) ? 'ios'
+                  : /Android/.test(ua) ? 'android' : 'annan';
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    var el = document.documentElement;
+    var stod = {
+      vibrera: typeof navigator.vibrate === 'function',
+      vaken: 'wakeLock' in navigator,
+      helskarm: !!(el.requestFullscreen || el.webkitRequestFullscreen) && plattform !== 'ios',
+      badge: 'setAppBadge' in navigator
+    };
+
+    var INST = {};
+    try { INST = JSON.parse(localStorage.getItem('fhApp.inst') || '{}') || {}; } catch (e) { INST = {}; }
+
+    // Skärmlås (håll skärmen tänd)
+    var las = null;
+    function vakenTillampa() {
+      if (!stod.vaken) return;
+      if (INST.vaken && document.visibilityState === 'visible') {
+        if (!las) navigator.wakeLock.request('screen').then(function (l) {
+          las = l; l.addEventListener('release', function () { las = null; });
+        }).catch(function () {});
+      } else if (las) { las.release().catch(function () {}); las = null; }
+    }
+    document.addEventListener('visibilitychange', vakenTillampa);
+
+    // Helskärm – kräver ett tryck, därför 'tryck' från sidan vid pointerdown
+    function iHelskarm() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function helskarmPa() {
+      if (!stod.helskarm || !INST.helskarm || iHelskarm()) return;
+      var f = el.requestFullscreen || el.webkitRequestFullscreen;
+      try { var p = f.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+    function helskarmAv() {
+      if (!iHelskarm()) return;
+      var f = document.exitFullscreen || document.webkitExitFullscreen;
+      try { var p = f.call(document); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+
+    function tillatet(origin) {
+      try { var h = new URL(origin).hostname; } catch (e) { return false; }
+      return h === 'script.google.com' || h.slice(-21) === '.googleusercontent.com';
+    }
+
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (!d || typeof d !== 'object' || !d.fhApp || !tillatet(e.origin)) return;
+      switch (d.fhApp) {
+        case 'fraga':
+          if (e.source) e.source.postMessage({ fhApp: 'hej', standalone: standalone, plattform: plattform, stod: stod }, e.origin);
+          break;
+        case 'inst':
+          var ny = d.inst;
+          if (ny && typeof ny === 'object') {
+            INST = ny;
+            try { localStorage.setItem('fhApp.inst', JSON.stringify(INST)); } catch (err) {}
+          }
+          vakenTillampa();
+          if (!INST.helskarm) helskarmAv();
+          break;
+        case 'vibrera':
+          var m = d.m;
+          if (stod.vibrera && m) { try { navigator.vibrate(m); } catch (err) {} }
+          break;
+        case 'tryck':
+          helskarmPa();
+          break;
+        case 'ikon':
+          if (!stod.badge) break;
+          var n = Number(d.n || 0);
+          (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {});
+          break;
+      }
+    });
+
+    vakenTillampa();
+  })();
 </script>
 </body>
 </html>
