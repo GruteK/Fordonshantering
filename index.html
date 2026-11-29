@@ -25,7 +25,10 @@
         allow="clipboard-read; clipboard-write; fullscreen; geolocation"></iframe>
 <script>
   var EXEC = 'https://script.google.com/macros/s/AKfycbw2ZB44Lkf-EcLBybVIlF54K61-3_VakQB3HcBGa-SybSOxVv2gFLdnem4ZFbVFBCvp/exec';
-  document.getElementById('app').src = EXEC + (location.search || '');
+  // Startad som installerad datorapp utan eget val → alltid datorsidan.
+  var s = location.search || '';
+  if (!s && window.matchMedia('(display-mode: standalone)').matches) s = '?vy=dator';
+  document.getElementById('app').src = EXEC + s;
 </script>
 </body>
 </html>

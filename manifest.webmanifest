@@ -1,16 +1,32 @@
 {
+  "id": "app.html",
   "name": "Fordonshantering",
   "short_name": "Fordon",
   "lang": "sv",
   "start_url": "app.html",
-  "scope": "./",
+  "scope": "app.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1f1f1f",
   "theme_color": "#1f1f1f",
   "icons": [
-    { "src": "ikon-mork-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "ikon-mork-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "ikon-mork-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "ikon-mork-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikon-mork-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "ikon-mork-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

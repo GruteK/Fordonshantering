@@ -3,7 +3,7 @@
   "name": "Fordonshantering",
   "short_name": "Fordonshantering",
   "lang": "sv",
-  "start_url": "./",
+  "start_url": "./?vy=dator",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b1018",
