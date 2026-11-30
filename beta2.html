@@ -20,40 +20,22 @@
 <body>
 <!--
   Fordonshantering BETA 2 – testvarianten med JSON-data, utan Googles varningsrad.
-  Beta-adressen hämtas från live-sidan (?api=betaurl&fmt=pm i en dold ram) och sparas i webbläsaren, så nästa start går direkt.
+  Öppnar live-adressen med ?beta=2 (Beta 2-läget i skriptet).
   Allt efter ? i adressen skickas vidare (t.ex. ?sida=mobil).
 -->
 <div id="info"><div><b>Beta 2</b>Startar …</div></div>
-<iframe id="app" title="Fordonshantering Beta 2" hidden
+<iframe id="app" title="Fordonshantering Beta 2"
         allow="clipboard-read; clipboard-write; fullscreen; geolocation"></iframe>
 <script>
+  // 2026-11-30 17:30: Beta 2 öppnas direkt på live-adressen med ?beta=2 (live-skriptet kan visa Beta 2 med JSON-datan sedan beta skickades till live).
+  // Ingen beta-adress behöver letas upp. Beta 2 kör alltså den version som ligger på live.
   var EXEC = 'https://script.google.com/macros/s/AKfycbw2ZB44Lkf-EcLBybVIlF54K61-3_VakQB3HcBGa-SybSOxVv2gFLdnem4ZFbVFBCvp/exec';
-  var NYCKEL = 'fh.beta2url', igang = '';
-  function starta(u) {
-    if (!u || u === igang) return; igang = u;
-    var s = (location.search || '').replace(/^\?/, '');
-    s = s.split('&').filter(function (x) { return x && !/^beta=/.test(x); }).join('&');
-    if (!/(^|&)(vy|sida)=/.test(s)) s += (s ? '&' : '') + 'vy=dator';
-    var f = document.getElementById('app');
-    f.src = u + (u.indexOf('?') >= 0 ? '&' : '?') + 'beta=2&' + s;
-    f.hidden = false; document.getElementById('info').hidden = true;
-  }
-  function fel(t) { if (igang) return; document.getElementById('info').innerHTML = '<div><b>Beta 2</b>' + t + '</div>'; }
-  var sparad = ''; try { sparad = localStorage.getItem(NYCKEL) || ''; } catch (e) {}
-  if (sparad) starta(sparad);
-  // Live-sidan kräver Google-inloggning – adressen hämtas därför i en dold ram som svarar med postMessage (inmatning.gs ?api=betaurl&fmt=pm)
-  window.addEventListener('message', function (e) {
-    var d = e.data; if (!d || typeof d !== 'object' || !('fordonBeta2' in d)) return;
-    if (!/^https:\/\/(script\.google\.com|[a-z0-9-]+\.googleusercontent\.com)$/.test(e.origin)) return;
-    var u = String(d.fordonBeta2 || '');
-    var fr = document.getElementById('fraga'); if (fr) fr.remove();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u)) { fel('Det finns ingen beta publicerad än.'); return; }
-    try { localStorage.setItem(NYCKEL, u); } catch (x) {}
-    starta(u);
-  });
-  var f = document.createElement('iframe'); f.id = 'fraga'; f.hidden = true; f.style.display = 'none';
-  f.src = EXEC + '?api=betaurl&fmt=pm'; document.body.appendChild(f);
-  setTimeout(function () { fel('Hittar inte beta-adressen. Kontrollera att du är inloggad på Google i den här webbläsaren och att beta har skickats till live (Skriptfiler → Skicka till live).'); }, 25000);
+  var s = (location.search || '').replace(/^\?/, '');
+  s = s.split('&').filter(function (x) { return x && !/^beta=/.test(x); }).join('&');
+  if (!/(^|&)(vy|sida)=/.test(s)) s += (s ? '&' : '') + 'vy=dator';
+  var f = document.getElementById('app');
+  f.onload = function () { document.getElementById('info').hidden = true; };
+  f.src = EXEC + '?beta=2&' + s;
 </script>
 </body>
 </html>
