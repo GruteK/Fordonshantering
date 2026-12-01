@@ -1,6 +1,6 @@
 // Liten service worker så att telefonen godkänner sidan som app.
 // Sparar bara appens skal (ram + ikoner). All data hämtas alltid färsk från Google.
-var CACHE = 'fordon-app-v4';
+var CACHE = 'fordon-app-v3';
 var SKAL = ['app.html', 'manifest.webmanifest', 'ikon-mork-192.png', 'ikon-mork-512.png', 'ikon-mork-180.png'];
 
 self.addEventListener('install', function (e) {
